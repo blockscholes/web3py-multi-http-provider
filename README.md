@@ -72,3 +72,13 @@ w3 = AsyncWeb3(AsyncMultiProvider([  # RPC endpoints list
 ```bash
 poetry run pytest tests
 ```
+
+## Test endpoint selection locally
+
+```sh
+python -m pytest tests/test_loopback_rpc.py
+```
+
+The test starts two loopback JSON-RPC nodes with no external chain access.
+It checks persistent provider selection, ordered fallback and proof-of-authority
+block normalization in the synchronous and asynchronous clients.
