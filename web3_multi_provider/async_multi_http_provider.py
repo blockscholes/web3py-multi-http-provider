@@ -3,6 +3,7 @@ import logging
 from abc import ABC
 from typing import Any
 
+from aiohttp import ClientSession
 from eth_typing import URI
 from web3 import AsyncHTTPProvider
 from web3._utils.empty import Empty, empty
@@ -52,6 +53,12 @@ class AsyncBaseMultiProvider(AsyncJSONBaseProvider, ABC):
             )
 
         super().__init__()
+
+    async def cache_async_session(self, session: ClientSession) -> ClientSession:
+        """Use a caller-owned HTTP session for each candidate endpoint."""
+        for provider in self._providers:
+            await provider.cache_async_session(session)
+        return session
 
 
 class AsyncMultiProvider(AsyncBaseMultiProvider):
