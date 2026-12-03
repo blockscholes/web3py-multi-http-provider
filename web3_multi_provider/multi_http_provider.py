@@ -65,15 +65,14 @@ class MultiProvider(BaseMultiProvider):
     def make_request(self, method: RPCEndpoint, params: Any) -> RPCResponse:
         providers_count = len(self._providers)
 
-        for _ in range(providers_count):
-            active_provider = self._providers[self._current_provider_index]
+        starting_index = self._current_provider_index
+        for offset in range(providers_count):
+            index = (starting_index + offset) % providers_count
+            active_provider = self._providers[index]
 
             try:
                 response = active_provider.make_request(method, params)
             except Exception as error:  # pylint: disable=broad-except
-                self._current_provider_index = (
-                    self._current_provider_index + 1
-                ) % providers_count
                 logger.warning(
                     {
                         "msg": "Provider not responding.",
@@ -83,6 +82,7 @@ class MultiProvider(BaseMultiProvider):
                     }
                 )
             else:
+                self._current_provider_index = index
                 sanitize_poa_response(method, response)
 
                 logger.debug(
